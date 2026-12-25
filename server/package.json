@@ -1,0 +1,18 @@
+{
+  "name": "clip-drop-owner",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Checks the owner's passkey for clip-drop and hands the page a short Google pass",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@simplewebauthn/server": "14.2.1",
+    "@vercel/blob": "3.0.1",
+    "qrcode-generator": "2.0.4"
+  }
+}

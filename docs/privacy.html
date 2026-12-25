@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Privacy policy - clip-drop</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="text">
+  <header>
+    <h1><a href="./">clip-drop</a></h1>
+  </header>
+  <main>
+    <h2>Privacy policy</h2>
+    <p>Clip drop is a personal tool. It puts its owner's clips and files in the owner's own Google Drive, from OBS or from this page, and shows them here.</p>
+    <h3>Google data it uses</h3>
+    <p>In Google Drive, the uploader and this page's owner sign-in have only the <code>drive.file</code> permission, so they can see and change only the files and folder this app created. They add clips, files, subtitles, notes and comments there, rename them and move them to the trash when the owner asks. What they add can be viewed by anyone with the link.</p>
+    <h3>YouTube</h3>
+    <p>This page uses YouTube API Services. When the owner sends a clip to YouTube, it uses the <code>youtube.upload</code> permission, which can add videos to the owner's channel but not see or change others. The owner sets the title, the description and who can see it, and presses the upload button for the clips it is about. The uploader on the owner's PC has the same permission: once the owner has switched it on, each clip they save with their replay key is posted by itself, with the title and the audience they chose in OBS. The page keeps the video's id with the clip, to link to it. The <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a> and the <a href="https://policies.google.com/privacy">Google Privacy Policy</a> apply.</p>
+    <h3>Clips made ready for an app</h3>
+    <p>A clip dropped on the page is read and copied by the browser on that device. It goes nowhere unless its owner uploads it. A finished copy waits in the browser's own storage and is cleared on a later visit. The owner can let this page read a folder of clips on their computer, to choose which to share. The page keeps small previews and titles of those in that browser, and sends nothing of them anywhere until the owner shares a clip.</p>
+    <h3>Where data is kept</h3>
+    <p>Clips stay in the owner's Google Drive. The uploader's sign-in token and a log stay on the owner's computer. Subtitles made from speech are worked out inside the owner's browser, so the sound isn't sent anywhere. Nothing is sold or shared for advertising.</p>
+    <h3>The owner's sign-in</h3>
+    <p>A small server on Vercel checks that it's the owner. It keeps three things, encrypted: the public half of the iPhone's passkey, the names and key fingerprints of up to two browsers on the PC, and Google's lasting access for <code>drive.file</code> and <code>youtube.upload</code>. Face ID itself never leaves the iPhone. The server hands this page a Google token that lasts about an hour, and the page keeps it only in memory. Clips and files don't pass through that server, and visitors who only watch never reach it.</p>
+    <h3>This page</h3>
+    <p>Watching needs no account, and there are no ads or analytics. Only the owner signs in. The page is hosted by GitHub Pages and loads videos from Google Drive, so GitHub and Google receive the usual request details, such as your IP address. When the owner makes subtitles from speech, the model comes from jsDelivr and Hugging Face. Some clips have a YouTube version. Such a clip plays in YouTube's player, which is loaded when you open the clip, and then YouTube receives the usual request details and its own <a href="https://policies.google.com/privacy">privacy policy</a> applies.</p>
+    <h3>Removing data</h3>
+    <p>The owner can delete clips on this page or in Google Drive, videos on YouTube, and remove the app's access at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</p>
+    <p>Clip drop's use of information received from Google APIs follows the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+    <h3>Contact</h3>
+    <p>Open an issue at <a id="issues" href="./">this page's repository on GitHub</a>.</p>
+  </main>
+  <script type="module">
+    import cfg from "./config.js";
+    import { issuesUrl, siteName } from "./site.mjs";
+
+    document.title = `Privacy policy - ${siteName(cfg)}`;
+    document.querySelector("h1 a").textContent = siteName(cfg);
+    document.querySelector("#issues").href = issuesUrl(cfg);
+  </script>
+</body>
+</html>

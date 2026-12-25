@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#17120f">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>Your devices</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    body.text main,body.text header{max-width:480px;margin-left:auto;margin-right:auto}
+    main p{line-height:1.55}
+    main .bad{color:#ffc9b8;font-weight:600}
+    main .bad:empty{display:none}
+    main .small{font-size:14px;color:var(--mut)}
+    main .pill{border:0;color:#fff;font:inherit;font-weight:650;cursor:pointer}
+    main .pill.w{color:#1b0a10}
+    main .quiet{flex:1 1 100%;min-height:44px;border:0;background:none;color:var(--mut);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}
+    main .code{background:#fff;border-radius:22px;padding:8px;width:min(300px,100%);margin:16px 0}
+    main .code svg{display:block;width:100%;height:auto}
+    main .number{font-family:Archivo,-apple-system,sans-serif;font-size:34px;font-weight:700;letter-spacing:.04em;margin:8px 0}
+    main .devices{list-style:none;padding:0;margin:16px 0}
+    main .devices li{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 0;border-top:1px solid rgba(255,255,255,.14)}
+    main .devices span{color:var(--mut);font-size:14px}
+    main button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  </style>
+</head>
+<body class="text">
+  <header>
+    <h1><a href="../">Clips</a></h1>
+  </header>
+  <main aria-live="polite"><p>One moment…</p></main>
+  <script type="module">
+    import cfg from "../config.js";
+    import { googleReady, makeDoor } from "../passkey.mjs?3";
+    import { start } from "./keys.mjs?3";
+    import { siteName } from "../site.mjs";
+
+    document.title = `Your devices - ${siteName(cfg)}`;
+    document.querySelector("h1 a").textContent = siteName(cfg);
+
+    if (!cfg.server) document.querySelector("main").innerHTML = "<h2>No sign-in server</h2><p>This page has none, so the owner signs in with Google's window at ?owner.</p>";
+    else start({
+      door: makeDoor({ server: cfg.server, clientId: cfg.clientId }),
+      root: document.querySelector("main"),
+      hash: location.hash,
+      ready: googleReady,
+      clearHash: () => history.replaceState(null, "", location.pathname),
+    });
+  </script>
+</body>
+</html>

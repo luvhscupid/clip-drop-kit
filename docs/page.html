@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#17120f">
+  <title>{{site}}</title>
+  <script>
+    // Outside the page's own script, so it still speaks when that one can't load or breaks before the clips show.
+    (function () {
+      var why = "";
+      var shown = false;
+      function trouble() {
+        if (shown || window.clipsReady) return;
+        shown = true;
+        var place = document.getElementById("view");
+        if (!place) return addEventListener("DOMContentLoaded", function () { shown = false; trouble(); });
+        place.innerHTML = '<div class="notice" role="alert"><h2>The clips did not load</h2><p>Reloading usually fixes it.</p><button type="button" class="pill w">Reload</button><p class="why"></p></div>';
+        place.querySelector(".why").textContent = (why + ". Step: " + (window.clipsStep || "the script has not started")).replace(/key=[^&\s]+/g, "key=hidden");
+        place.querySelector("button").onclick = function () { reloadFresh(); };
+      }
+      // Gets a new copy of the page and its settings first: a plain reload can bring back the stored one.
+      window.reloadFresh = function () {
+        var go = function () { location.reload(); };
+        setTimeout(go, 5000);
+        Promise.all([fetch(location.href, { cache: "reload" }), fetch("config.js", { cache: "reload" })]).then(go, go);
+      };
+      addEventListener("error", function (event) {
+        var from = event.target;
+        if (from && from !== window && from.tagName !== "SCRIPT") return; // a picture, not the script
+        why = event.message ? event.message + " (" + String(event.filename).split("?")[0].split("/").pop() + " line " + event.lineno + ":" + event.colno + ")" : "a script did not load";
+        trouble();
+      }, true);
+      addEventListener("unhandledrejection", function (event) { var r = event.reason; why = String(r) + (r && r.line ? " (line " + r.line + ":" + r.column + ")" : ""); trouble(); });
+      setTimeout(function () { why = why || "Nothing happened for 25 seconds"; trouble(); }, 25000);
+    })();
+  </script>
+  <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="modulepreload" href="config.js">
+  <link rel="preconnect" href="https://www.googleapis.com" crossorigin>
+  <link rel="preconnect" href="https://lh3.googleusercontent.com">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="home">
+    <h1 id="head">{{site}}</h1>
+    <div id="view"><div class="waiting" role="status"><span class="unseen">Loading clips</span></div></div>
+    <footer>made with <a href="https://cupidjs.pages.dev/" target="_blank" rel="noopener">cupid.js</a></footer>
+  </main>
+  <nav id="dock" aria-label="Sections"></nav>
+
+  <section id="player" class="player" aria-label="Player" hidden>
+    <div class="glows"><img class="glow" alt="" referrerpolicy="no-referrer"><img class="glow" alt="" referrerpolicy="no-referrer"></div>
+    <div class="bar rise">
+      <button type="button" class="round glass press" id="back" aria-label="Back to clips"></button>
+      <span id="name"></span>
+      <button type="button" class="round glass press" id="share" aria-label="Share"></button>
+    </div>
+    <div class="stage" id="stage">
+      <div class="reel" id="reel">
+        <div class="pane before"><img alt="" referrerpolicy="no-referrer"></div>
+        <div class="pane"><img alt="" referrerpolicy="no-referrer"><video id="spare" class="hide" playsinline aria-label="Clip" aria-hidden="true"></video><video id="video" class="hide" playsinline aria-label="Clip"></video></div>
+        <div class="pane after"><img alt="" referrerpolicy="no-referrer"></div>
+      </div>
+      <div class="load" id="load" hidden>
+        <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15.9"/><circle cx="20" cy="20" r="15.9"/></svg>
+        <p id="loaded"></p>
+        <button type="button" class="pill w" id="early">Play now</button>
+      </div>
+      <div id="tube" hidden></div>
+      <p id="lines" hidden></p>
+      <div id="over"></div>
+      <span class="say" id="say" role="status"></span>
+    </div>
+    <p id="asks">Tap <span id="tap">in the video</span></p>
+    <div class="foot rise">
+      <div class="info" id="info">
+        <div class="named"><h2 id="title"></h2><button type="button" class="press" id="edit" aria-label="Edit this clip" hidden></button></div>
+        <p id="note" hidden></p><p id="when"></p>
+        <p id="soon" role="status" hidden>YouTube is still making the sharp version. <button type="button">Check again</button></p>
+        <button type="button" class="unseen" id="prev">Previous clip</button>
+        <button type="button" class="unseen" id="next">Next clip</button>
+      </div>
+      <div class="controls">
+        <div class="wave" id="wave" role="slider" tabindex="0" aria-label="Position in the clip" aria-valuemin="0"></div>
+        <div class="time">
+          <button type="button" class="press" id="talk" aria-label="Comment at this moment" hidden><b>Comment</b></button><span id="now">0:00</span><span id="length"></span><p id="said" hidden></p>
+          <form id="write" hidden><button type="button" class="press" id="unsaid" aria-label="Don't comment"></button><input type="text" id="saying" aria-label="Comment" maxlength="120" autocomplete="off" enterkeyhint="send"><button type="submit" class="press" id="land" aria-label="Put it on the bar"></button></form>
+        </div>
+        <div class="keys">
+          <button type="button" class="round glass press" id="rew" aria-label="Back 5 seconds"></button>
+          <button type="button" class="round big glass press" id="play" aria-label="Play"></button>
+          <button type="button" class="round glass press" id="fwd" aria-label="Forward 5 seconds"></button>
+        </div>
+        <div class="more">
+          <button type="button" class="pill glass press" id="sides" hidden>Try YouTube</button>
+          <span class="two">
+            <button type="button" class="round glass press" id="loud" aria-label="Turn sound on" hidden></button>
+            <button type="button" class="round glass press" id="gear" aria-label="Speed, subtitles, sound, quality and download" aria-expanded="false" aria-controls="gears"></button>
+            <button type="button" class="round glass press" id="full"></button>
+          </span>
+        </div>
+        <div id="gears" role="group" aria-label="Playback">
+          <div id="speed"></div>
+          <button type="button" class="tile press" id="cc" hidden></button>
+          <button type="button" class="tile press" id="mute"></button>
+          <button type="button" class="tile press" id="sharp"></button>
+          <a class="tile press" id="save" aria-label="Download clip"></a>
+          <p class="hint">Scroll or ↑ ↓ for the next clip, space plays, ← → skip, S slows, F fills the screen</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <button type="button" class="pill glass press" id="chip" hidden></button>
+  <div id="sheet"></div>
+  <div id="leaving" aria-hidden="true" inert></div>
+  <div class="toast" id="toast" role="status"></div>
+  <noscript><p>This page needs JavaScript to list the clips.</p></noscript>
+  <script type="module" src="app.mjs"></script>
+</body>
+</html>
